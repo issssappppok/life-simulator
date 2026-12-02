@@ -1,7 +1,10 @@
 name: Build desktop apps
 
+# Every push to main builds the macOS, Windows and Linux apps and publishes
+# them as a GitHub Release named after the version in package.json.
 on:
   push:
+    branches: [main]
     tags: ['v*']
   workflow_dispatch:
 
@@ -26,20 +29,18 @@ jobs:
         include:
           - os: macos-latest
             script: dist:mac
-            artifacts: |
-              release/*.dmg
-              release/*.zip
+            artifacts: release/*.dmg
           - os: windows-latest
             script: dist:win
             artifacts: |
               release/*.exe
+              release/*.zip
           - os: ubuntu-latest
             script: dist:linux
-            artifacts: |
-              release/*.AppImage
+            artifacts: release/*.AppImage
     runs-on: ${{ matrix.os }}
     env:
-      # Unsigned builds unless signing secrets are configured.
+      # No paid signing certificate: macOS builds are ad-hoc signed (see package.json "mac.identity").
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
     steps:
       - uses: actions/checkout@v4
@@ -56,15 +57,32 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+      - id: version
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ steps.version.outputs.version }}
+          name: Life Simulator ${{ steps.version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
           files: artifacts/**/*
+          body: |
+            ## Downloads
+            - **Mac with Apple chip (M1–M4):** `Life-Simulator-${{ steps.version.outputs.version }}-mac-arm64.dmg`
+            - **Mac with Intel chip:** `Life-Simulator-${{ steps.version.outputs.version }}-mac-x64.dmg`
+            - **Windows installer:** `Life-Simulator-${{ steps.version.outputs.version }}-win-x64.exe`
+            - **Windows (no install):** `Life-Simulator-${{ steps.version.outputs.version }}-win-x64.zip` or the portable `.exe`
+            - **Linux:** `.AppImage`
+
+            **First launch on Mac:** open the .dmg, drag Life Simulator to Applications, open it once, then go to
+            System Settings → Privacy & Security and click **Open Anyway**.
+            **First launch on Windows:** if SmartScreen appears, click **More info → Run anyway**.

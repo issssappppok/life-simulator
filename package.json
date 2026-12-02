@@ -62,20 +62,13 @@
       "package.json"
     ],
     "asar": true,
-    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Life-Simulator-${version}-${os}-${arch}.${ext}",
     "mac": {
       "category": "public.app-category.simulation-games",
       "icon": "build/icon.icns",
       "target": [
         {
           "target": "dmg",
-          "arch": [
-            "arm64",
-            "x64"
-          ]
-        },
-        {
-          "target": "zip",
           "arch": [
             "arm64",
             "x64"
@@ -120,6 +113,12 @@
           "arch": [
             "x64"
           ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
         }
       ]
     },
@@ -135,7 +134,7 @@
       "deleteAppDataOnUninstall": false
     },
     "portable": {
-      "artifactName": "${productName}-${version}-portable.${ext}"
+      "artifactName": "Life-Simulator-${version}-windows-portable.${ext}"
     },
     "linux": {
       "target": [
