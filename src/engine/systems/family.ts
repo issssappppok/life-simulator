@@ -1,7 +1,7 @@
 // Family: birth family generation, pregnancy, births, raising children,
 // adoption/IVF, inheritance and the family home.
-import { fmtMoney } from '../format';
 import type { ActionResult, GameState, Person, Property } from '../types';
+import { fmtMoney } from '../format';
 import { chance, gaussian, pick, rand, randInt } from '../rng';
 import { clamp, newId } from '../util';
 import { addYears, dateOf } from '../time';
@@ -350,3 +350,39 @@ export function sendChildToUniversity(g: GameState, c: Person, funding: number) 
 }
 
 export { dateOf, fullName, remember, randomName };
+
+// ── Family traditions ────────────────────────────────────────────────────────
+export const TRADITIONS = [
+  { id: 'sunday_dinner', label: 'Sunday family dinner', hours: 3, monthlyCost: 120, bond: 2.5, description: 'A weekly meal with everyone at the table.' },
+  { id: 'annual_holiday', label: 'Annual family holiday', hours: 0, monthlyCost: 250, bond: 2, description: 'A trip together every summer.' },
+  { id: 'festive_gathering', label: 'Big festive gathering', hours: 1, monthlyCost: 60, bond: 1.5, description: 'Holidays with the whole extended family.' },
+  { id: 'game_night', label: 'Weekly game night', hours: 2, monthlyCost: 10, bond: 1.8, description: 'Board games, laughter and friendly rivalry.' },
+  { id: 'family_sport', label: 'Weekend sport together', hours: 3, monthlyCost: 20, bond: 1.6, description: 'Hiking, football or cycling as a family.' },
+];
+
+export function toggleTradition(g: GameState, id: string): ActionResult {
+  const t = TRADITIONS.find((x) => x.id === id);
+  if (!t) return { ok: false, message: 'Unknown tradition.' };
+  if (g.traditions.some((x) => x.id === id)) {
+    g.traditions = g.traditions.filter((x) => x.id !== id);
+    return { ok: true, message: `You stopped the “${t.label}” tradition.`, tone: 'neutral' };
+  }
+  g.traditions.push({ id, label: t.label, startedDay: g.day, lastHeldDay: g.day });
+  log(g, `Started a family tradition: ${t.label}.`, 'family', 2);
+  return { ok: true, message: `New tradition: ${t.label}. It strengthens family bonds every month.`, tone: 'good' };
+}
+
+/** Monthly: traditions cost time & money and strengthen family bonds. */
+export function monthlyTraditions(g: GameState) {
+  if (!g.traditions.length) return;
+  const p = player(g);
+  const family = [...parentsOf(g, p), ...childrenOf(g, p), ...(partnerOf(g, p) ? [partnerOf(g, p)!] : [])].filter((x) => x.alive && (x.cityId === p.cityId || x.householdWithPlayer));
+  for (const tr of g.traditions) {
+    const t = TRADITIONS.find((x) => x.id === tr.id);
+    if (!t) continue;
+    if (t.monthlyCost) charge(g, cost(g, t.monthlyCost), `Tradition – ${t.label}`, 'family');
+    for (const m of family) { const r = ensureRel(g, p.id, m.id); r.bond = clamp(r.bond + t.bond, -100, 100); r.lastInteractionDay = g.day; }
+    tr.lastHeldDay = g.day;
+  }
+  if (family.length) moodlet(g, 'traditions', 'Family traditions', Math.min(8, g.traditions.length * 3), 35);
+}

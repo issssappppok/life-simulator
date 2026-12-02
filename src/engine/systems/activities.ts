@@ -267,3 +267,35 @@ export function performActivity(g: GameState, id: string, param?: number): Actio
 }
 
 export function resetWeeklyActivities(g: GameState) { g.flags.weekActivities = {}; }
+
+/** Change hairstyle / colour / glasses at a salon or optician. */
+export function changeStyle(g: GameState, patch: Partial<import('../types').Appearance>): ActionResult {
+  const p = player(g);
+  const age = ageOf(g, p);
+  if (age < 6) return { ok: false, message: 'Your parents decide your haircut for now.' };
+  let price = 0;
+  if (patch.hairStyle && patch.hairStyle !== p.appearance.hairStyle) price += cost(g, 45);
+  if (patch.hairColor && patch.hairColor !== p.appearance.hairColor) price += cost(g, 90);
+  if (patch.glasses !== undefined && patch.glasses !== p.appearance.glasses) price += cost(g, patch.glasses ? 150 : 300);
+  if (patch.facialHair && patch.facialHair !== p.appearance.facialHair) price += 0;
+  if (!canAfford(g, price)) return { ok: false, message: `That costs ${fmtMoney(g, price)}.` };
+  if (price > 0) charge(g, price, 'Salon / optician', 'lifestyle');
+  Object.assign(p.appearance, patch);
+  moodlet(g, 'new_look', 'Fresh new look', 4, 14);
+  return { ok: true, message: price ? `New look complete (${fmtMoney(g, price)}).` : 'Done.', tone: 'good' };
+}
+
+export const SUBSCRIPTIONS = [
+  { id: 'gym', label: 'Gym membership', base: 45, note: 'Free gym workouts' },
+  { id: 'streaming', label: 'Streaming services', base: 22, note: 'Small happiness boost at home' },
+  { id: 'music', label: 'Music subscription', base: 11, note: '' },
+  { id: 'news', label: 'News subscription', base: 15, note: 'Stay informed' },
+  { id: 'dating', label: 'Dating app premium', base: 30, note: 'More matches' },
+];
+export function toggleSubscription(g: GameState, id: string): ActionResult {
+  const f = g.finances;
+  if (ageOf(g, player(g)) < 16) return { ok: false, message: 'Too young for subscriptions.' };
+  if (f.subscriptions.includes(id)) { f.subscriptions = f.subscriptions.filter((s) => s !== id); return { ok: true, message: 'Subscription cancelled.', tone: 'neutral' }; }
+  f.subscriptions.push(id);
+  return { ok: true, message: 'Subscribed. Billed monthly.', tone: 'good' };
+}

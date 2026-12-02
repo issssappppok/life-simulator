@@ -15,7 +15,7 @@ import { chargeTuition, dailyCourses, dailySchool, endOfTerm, schoolYearStart } 
 import { annualMortality, dailyHealth, deathCause, monthlyHealth } from './systems/health';
 import { dailyHappiness } from './systems/happiness';
 import { monthlyRomance, weeklySocial } from './systems/relationships';
-import { checkBirths, childMilestones, createFamilyHome, generateBirthFamily, monthlyFamily } from './systems/family';
+import { checkBirths, childMilestones, createFamilyHome, generateBirthFamily, monthlyFamily, monthlyTraditions } from './systems/family';
 import { monthlyNpcs } from './systems/npc';
 import { generatePropertyListings, monthlyProperties } from './systems/housing';
 import { monthlyVehicles } from './systems/vehicles';
@@ -87,7 +87,7 @@ export function newGame(o: NewGameOptions): GameState {
 
   if (startAge > 0) {
     setupBackstory(g, me, startAge, o.familyTier);
-    me.job = null; me.retired = false; me.offscreenPartner = null; me.offscreenChildren = 0; me.married = false;
+    me.job = null; me.retired = false; me.offscreenPartner = null; me.offscreenChildren = 0; me.married = false; me.education.certs = [];
     if (o.sandbox?.education) {
       const lvl = o.sandbox.education;
       me.education.level = lvl;
@@ -149,7 +149,6 @@ function isBirthday(birthDay: number, day: number) {
 export function tickDay(g: GameState) {
   if (g.dead) return;
   g.day += 1;
-  g.hour = 7;
   const p = player(g);
   const { m, d, wd } = dateOf(g.day);
 
@@ -203,6 +202,7 @@ function monthly(g: GameState) {
   monthlyHealth(g, p);
   monthlyNpcs(g);
   monthlyFamily(g);
+  monthlyTraditions(g);
   monthlyRomance(g);
   monthlyProperties(g);
   monthlyVehicles(g);
@@ -249,5 +249,6 @@ export function advance(g: GameState, days: number): number {
     tickDay(g);
     n += 1;
   }
+  g.hour = 8;
   return n;
 }

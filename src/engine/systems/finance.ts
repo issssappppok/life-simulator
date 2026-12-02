@@ -165,7 +165,7 @@ export function projectedExpenses(g: GameState): StatementLine[] {
   const healthMult = country.healthcare === 'public' ? 0.08 : country.healthcare === 'mixed' ? 0.35 : 1;
   const insMult = g.finances.healthInsurance === 'premium' || p.job?.benefits ? 0.2 : g.finances.healthInsurance === 'basic' ? 0.45 : 1;
   for (const c of p.health.conditions) {
-    if (!c.treated) continue;
+    if (!c.treated || (age < 18 && withParents)) continue;
     const def = getCondition(c.id);
     add(`Treatment – ${def.name}`, cost(g, def.treatmentCost * healthMult * (country.healthcare === 'private' ? insMult : 1)), 'health');
   }
@@ -342,6 +342,12 @@ export function monthlyFinances(g: GameState) {
     if (cc.balance > 0) cc.balance *= 1 + cc.apr / 12;
   }
 
+  // Minors can't go into debt: parents cover any shortfall.
+  if (age < 18 && f.checking < 0) {
+    const par = [p.fatherId, p.motherId].map((id) => (id ? g.people[id] : undefined)).find((x) => x?.alive);
+    if (par) par.wealth += f.checking;
+    f.checking = 0;
+  }
   // Overdraft / missed payments. Persistent overdrafts go to collections.
   if (f.checking < -cost(g, 300, undefined, false)) g.flags.overdraftMonths = (g.flags.overdraftMonths ?? 0) + 1;
   else g.flags.overdraftMonths = 0;

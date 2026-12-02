@@ -20,7 +20,7 @@ export function marketValue(g: GameState, cityId: string, hoodName: string, kind
 
 export function marketRent(g: GameState, p: Property): number {
   const city = getCity(p.cityId);
-  const yieldRate = city.sqm > 8000 ? 0.034 : city.sqm > 4000 ? 0.042 : 0.055;
+  const yieldRate = city.sqm > 8000 ? 0.03 : city.sqm > 4000 ? 0.035 : 0.05;
   return Math.round((p.value * yieldRate) / 12 + cost(g, 60, p.cityId));
 }
 

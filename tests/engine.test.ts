@@ -231,3 +231,22 @@ describe('full life simulation', () => {
     assertSane(g);
   });
 });
+
+describe('regressions', () => {
+  it('children never go into debt (parents cover their costs)', () => {
+    for (const seed of [3, 8, 21]) {
+      const g = newGame(opts({ seed, familyTier: 0 }));
+      for (let y = 0; y < 17; y++) {
+        let d = 0;
+        while (d < 365 && !g.dead) { d += advance(g, 365 - d); autoResolve(g); }
+        if (g.dead) break;
+        if (Core.ageOf(g, Core.player(g)) < 18) expect(g.finances.checking).toBeGreaterThanOrEqual(0);
+      }
+    }
+  });
+
+  it('sandbox characters start without unrelated certificates', () => {
+    const g = newGame(opts({ mode: 'sandbox', seed: 5, sandbox: { startAge: 30, startingMoney: 1000, education: 'bachelor', majorId: 'cs' } }));
+    expect(Core.player(g).education.certs).toEqual([]);
+  });
+});

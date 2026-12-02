@@ -103,6 +103,9 @@ export function dailyHealth(g: GameState) {
   const st = stressTarget(g, p).target;
   H.stress = clamp(H.stress + (st - H.stress) * 0.035);
   H.health = clamp(H.health + (healthTarget(g, p) - H.health) * 0.004);
+  // Hobbies and self-study build skills even outside school.
+  if (h.hobby && h.hobbyHours > 0) practice(p, h.hobby, h.hobbyHours * 0.03);
+  if (!p.education.current && h.studyHours > 0 && age >= 6) { practice(p, 'academic', h.studyHours * 0.01); practice(p, 'writing', h.studyHours * 0.005); }
   // Addiction dynamics.
   const add = p.traits.includes('addictive') ? 2 : 1;
   const A = H.addiction;
@@ -213,6 +216,8 @@ export function deathCause(g: GameState, p: Person): string {
 
 export function visitCost(g: GameState, base: number): number {
   const p = player(g);
+  // Children's medical care is covered by their parents' insurance / household.
+  if (ageOf(g, p) < 18 && [p.fatherId, p.motherId].some((id) => id && g.people[id]?.alive)) return 0;
   const c = getCountry(getCity(p.cityId).countryId);
   const sys = c.healthcare === 'public' ? 0.05 : c.healthcare === 'mixed' ? 0.3 : 1;
   const ins = g.finances.healthInsurance === 'premium' || p.job?.benefits ? 0.15 : g.finances.healthInsurance === 'basic' ? 0.4 : 1;
