@@ -27,7 +27,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Two macOS runner types: Apple-silicon runners are often capacity-constrained,
+          # so an Intel runner builds the same arm64 + x64 .dmg files as a fallback.
           - os: macos-latest
+            script: dist:mac
+            artifacts: release/*.dmg
+          - os: macos-15-intel
             script: dist:mac
             artifacts: release/*.dmg
           - os: windows-latest
@@ -53,7 +58,7 @@ jobs:
       - run: npm run ${{ matrix.script }}
       - uses: actions/upload-artifact@v4
         with:
-          name: life-simulator-${{ runner.os }}
+          name: life-simulator-${{ matrix.os }}
           path: ${{ matrix.artifacts }}
           if-no-files-found: error
 
