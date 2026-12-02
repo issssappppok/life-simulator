@@ -39,6 +39,7 @@ jobs:
             script: dist:linux
             artifacts: release/*.AppImage
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     env:
       # No paid signing certificate: macOS builds are ad-hoc signed (see package.json "mac.identity").
       CSC_IDENTITY_AUTO_DISCOVERY: 'false'
@@ -58,6 +59,8 @@ jobs:
 
   release:
     needs: build
+    # Publish whatever platforms built successfully (a later run adds any missing ones).
+    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -66,6 +69,7 @@ jobs:
       - id: version
         run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           path: artifacts
       - uses: softprops/action-gh-release@v2
@@ -75,6 +79,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           make_latest: true
           files: artifacts/**/*
+          fail_on_unmatched_files: false
           body: |
             ## Downloads
             - **Mac with Apple chip (M1–M4):** `Life-Simulator-${{ steps.version.outputs.version }}-mac-arm64.dmg`
