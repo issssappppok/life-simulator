@@ -84,7 +84,8 @@
       ],
       "darkModeSupport": true,
       "hardenedRuntime": true,
-      "gatekeeperAssess": false
+      "gatekeeperAssess": false,
+      "identity": "-"
     },
     "dmg": {
       "title": "Life Simulator ${version}",
