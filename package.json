@@ -18,34 +18,133 @@
     "test": "vitest run",
     "icons": "node scripts/make-icons.mjs",
     "start": "electron .",
-    "dist": "npm run build && electron-builder",
-    "dist:mac": "npm run build && electron-builder --mac",
-    "dist:win": "npm run build && electron-builder --win",
-    "dist:linux": "npm run build && electron-builder --linux"
-  },
-  "dependencies": {
-    "@fontsource-variable/inter": "5.3.0",
-    "@fontsource-variable/plus-jakarta-sans": "5.3.0",
-    "d3-geo": "3.1.2",
-    "lucide-react": "1.86.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "topojson-client": "3.1.0",
-    "world-atlas": "2.0.2",
-    "zustand": "5.1.0"
+    "dist": "npm run build && electron-builder --publish never",
+    "dist:mac": "npm run build && electron-builder --mac --publish never",
+    "dist:win": "npm run build && electron-builder --win --publish never",
+    "dist:linux": "npm run build && electron-builder --linux --publish never"
   },
   "devDependencies": {
+    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "5.3.0",
     "@types/d3-geo": "3.1.1",
     "@types/node": "22.20.7",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@types/topojson-client": "3.1.5",
     "@vitejs/plugin-react": "5.2.0",
+    "d3-geo": "3.1.2",
     "electron": "39.8.10",
     "electron-builder": "26.18.0",
     "esbuild": "0.28.2",
+    "lucide-react": "1.86.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "topojson-client": "3.1.0",
     "typescript": "5.9.3",
     "vite": "7.3.8",
-    "vitest": "3.2.7"
-  }
+    "vitest": "3.2.7",
+    "world-atlas": "2.0.2",
+    "zustand": "5.1.0"
+  },
+  "homepage": "https://example.com/life-simulator",
+  "build": {
+    "appId": "com.lifesimulator.desktop",
+    "productName": "Life Simulator",
+    "copyright": "Copyright \u00a9 2026 Life Simulator Studio",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "build/icon.png",
+      "package.json"
+    ],
+    "asar": true,
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "mac": {
+      "category": "public.app-category.simulation-games",
+      "icon": "build/icon.icns",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "darkModeSupport": true,
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false
+    },
+    "dmg": {
+      "title": "Life Simulator ${version}",
+      "contents": [
+        {
+          "x": 150,
+          "y": 190
+        },
+        {
+          "x": 390,
+          "y": 190,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "window": {
+        "width": 540,
+        "height": 380
+      }
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Life Simulator",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Game",
+      "icon": "build/icons",
+      "maintainer": "Life Simulator Studio",
+      "syncDesktopName": true
+    }
+  },
+  "desktopName": "life-simulator.desktop"
 }

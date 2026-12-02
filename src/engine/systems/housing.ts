@@ -21,7 +21,9 @@ export function marketValue(g: GameState, cityId: string, hoodName: string, kind
 export function marketRent(g: GameState, p: Property): number {
   const city = getCity(p.cityId);
   const yieldRate = city.sqm > 8000 ? 0.03 : city.sqm > 4000 ? 0.035 : 0.05;
-  return Math.round((p.value * yieldRate) / 12 + cost(g, 60, p.cityId));
+  // Small units rent for more per m² (as in real markets).
+  const smallUnit = 1 + Math.max(0, 40 - p.sizeSqm) / 40;
+  return Math.round(((p.value * yieldRate) / 12) * smallUnit + cost(g, 60, p.cityId));
 }
 
 function makeProperty(g: GameState, cityId: string, kindId: string, ownership: Property['ownership']): Property {
